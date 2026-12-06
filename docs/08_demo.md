@@ -31,7 +31,8 @@ Con `share=True` (por defecto) Gradio da un enlace público temporal, útil para
 
 ## Dónde modificar
 
-- Otro grosor de pincel: el trazo de Gradio debería parecerse al de entrenamiento (~1,75 px a 28×28). Si las predicciones en vivo son malas, prueben `gr.Sketchpad(brush=gr.Brush(default_size=...))` en `demo.py`.
+- Grosor del pincel: `lanzar(..., grosor_pincel="auto")` usa el de Gradio. Se probó el 06/12/2026 con Gradio 6 redibujando en el lienzo 30 dibujos de validación (uno por categoría): con "auto" el dibujo final acierta casi igual que con el rasterizador del entrenamiento (M1 25, M2 25 y M2-P 27 de 30, frente a 26, 26 y 28); con 40 px empeora (17 de 30 en M2-P). En los primeros trazos la ventaja de M2-P se nota menos en vivo que en el paper, así que la demo ilustra el método y los números salen de la prueba.
+- Antes de dibujar hay que elegir el pincel (ícono a la izquierda del lienzo); sin eso, Gradio 6 no traza nada.
 - Otra semilla: `lanzar(cfg, D, modelos, semilla=1)`.
 - Más o menos dibujos en la repetición: el filtro `5 <= val["K"][i] <= 12` y el `[:300]` en `lanzar`.
 - Para probar sin abrir el servidor: `lanzar(..., abrir=False)` devuelve la aplicación sin lanzarla.

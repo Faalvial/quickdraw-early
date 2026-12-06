@@ -60,7 +60,26 @@ def top3(modelo, imagen_uint8) -> dict:
     return {NOMBRES[i]: float(p[i]) for i in orden}
 
 
-def lanzar(cfg: Config, D, modelos, semilla: int = 0, share: bool = True, abrir: bool = True):
+def lienzo_de_dibujo(gr, grosor):
+    """Sketchpad con pincel negro y sin capas.
+
+    grosor: "auto" (el de Gradio) o un número de píxeles del lienzo de 800 px.
+    Probado el 06/12/2026 con Gradio 6 redibujando 30 dibujos de validación:
+    "auto" acierta el dibujo final casi como el rasterizador del entrenamiento
+    (27 de 30 con M2-P frente a 28); 40 px empeora mucho (17 de 30). Las
+    versiones de Gradio que no aceptan alguno de estos argumentos usan sus
+    valores por defecto.
+    """
+    pincel = gr.Brush(default_size=grosor, colors=["#000000"], color_mode="fixed")
+    for extra in ({"brush": pincel, "layers": False}, {"brush": pincel}, {}):
+        try:
+            return gr.Sketchpad(label="Dibujen aquí", type="numpy", **extra)
+        except TypeError:
+            continue
+
+
+def lanzar(cfg: Config, D, modelos, semilla: int = 0, share: bool = True, abrir: bool = True,
+           grosor_pincel="auto"):
     import gradio as gr
 
     elegidos = {n: modelos[(n, semilla if n != "M1" else min(s for m, s in modelos if m == "M1"))]
@@ -90,7 +109,7 @@ def lanzar(cfg: Config, D, modelos, semilla: int = 0, share: bool = True, abrir:
                     "y M2-P (CNN con prefijos).")
         with gr.Tab("Dibujo en vivo"):
             with gr.Row():
-                lienzo = gr.Sketchpad(label="Dibujen aquí", type="numpy")
+                lienzo = lienzo_de_dibujo(gr, grosor_pincel)
                 with gr.Column():
                     vista = gr.Image(label="Lo que ve el modelo (28×28)")
                     recentrar = gr.Checkbox(True, label="Recentrar el dibujo "
@@ -106,6 +125,7 @@ def lanzar(cfg: Config, D, modelos, semilla: int = 0, share: bool = True, abrir:
             salidas2 = [gr.Label(num_top_classes=3, label=n) for n in elegidos]
             for control in (opcion, k):
                 control.change(repeticion, [opcion, k], [imagen, nota] + salidas2)
+        app.load(repeticion, [opcion, k], [imagen, nota] + salidas2)   # primer dibujo al abrir
     if abrir:
         app.launch(share=share)
     return app

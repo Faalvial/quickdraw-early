@@ -96,25 +96,63 @@ def _coma(x, dec):
 
 def h4(conf, mediana, rho, p, ruta=None):
     """Dispersión de H4. Para que las etiquetas no se encimen, solo se nombran
-    las 10 categorías de los pares y los extremos de cada eje."""
+    las 10 categorías de los pares y los extremos de confundibilidad; dos
+    categorías casi en el mismo punto comparten una etiqueta."""
     conf, mediana = np.asarray(conf), np.asarray(mediana)
     en_pares = np.isin(CATEGORIAS, [c for par in PARES for c in par])
-    extremos = {int(np.argmin(conf)), int(np.argmax(conf)),
-                int(np.argmin(mediana)), int(np.argmax(mediana))}
+    nombrar = set(np.flatnonzero(en_pares)) | {int(np.argmin(conf)), int(np.argmax(conf))}
     fig, ax = plt.subplots(figsize=(5.5, 4))
     ax.scatter(conf[~en_pares], mediana[~en_pares], s=18, label="20 al azar")
     ax.scatter(conf[en_pares], mediana[en_pares], s=18, marker="s", label="pares")
-    for i, (c, x, y) in enumerate(zip(CATEGORIAS, conf, mediana)):
-        if en_pares[i] or i in extremos:
-            ax.annotate(NOMBRES_ES[c], (x, y), fontsize=6, xytext=(2, 2),
-                        textcoords="offset points")
+    rango = np.ptp(conf) or 1.0
+    grupos = []
+    for i in sorted(nombrar, key=lambda i: conf[i]):
+        for g in grupos:
+            j = g[0]
+            if abs(conf[i] - conf[j]) < 0.015 * rango and abs(mediana[i] - mediana[j]) < 1e-9:
+                g.append(i)
+                break
+        else:
+            grupos.append([i])
+    textos = []
+    for g in grupos:
+        x, y = conf[g].mean(), mediana[g[0]]
+        textos.append(ax.annotate(
+            ", ".join(NOMBRES_ES[CATEGORIAS[i]] for i in g), (x, y), fontsize=6,
+            xytext=(3, 3), textcoords="offset points",
+            arrowprops=dict(arrowstyle="-", lw=0.4, color="0.6", shrinkA=1, shrinkB=3)))
     p_txt = "p < 0,001" if p < 0.001 else f"p = {_coma(p, 3)}"
     ax.set(xlabel="Confundibilidad en el espacio de M2 (1 − pureza kNN)",
            ylabel="Mediana de k*/K de M2-P",
            title=f"H4: Spearman ρ = {_coma(rho, 2)} ({p_txt})")
-    ax.legend(fontsize=7, frameon=False)
+    ax.set_ylim(top=max(1.0, mediana.max()) + 0.08)
+    ax.legend(fontsize=7, frameon=False, loc="upper left")
     fig.tight_layout()
+    _separar_etiquetas(fig, ax, textos)
     return _guardar(fig, ruta)
+
+
+def _separar_etiquetas(fig, ax, textos):
+    """Mueve cada etiqueta a la primera posición libre alrededor de su punto,
+    para que dos categorías con valores casi iguales no se lean encimadas."""
+    fig.canvas.draw()
+    rend = fig.canvas.get_renderer()
+    ejes = ax.get_window_extent(rend)
+    puntos = ax.transData.transform(np.vstack([col.get_offsets() for col in ax.collections]))
+    ocupadas = []
+    candidatas = [(3, 3), (3, -9), (-3, 3), (-3, -9), (8, 10), (-8, 10),
+                  (8, -16), (-8, -16), (12, 18), (-12, 18), (12, -24), (-12, -24)]
+    for t in sorted(textos, key=lambda t: (-t.xy[1], t.xy[0])):
+        for dx, dy in candidatas:
+            t.set_ha("left" if dx > 0 else "right")
+            t.xyann = (dx, dy)
+            caja = t.get_window_extent(rend).expanded(1.04, 1.15)
+            dentro = (caja.x0 >= ejes.x0 and caja.x1 <= ejes.x1
+                      and caja.y0 >= ejes.y0 and caja.y1 <= ejes.y1)
+            tapa_punto = any(caja.contains(px, py) for px, py in puntos)
+            if dentro and not tapa_punto and not any(caja.overlaps(o) for o in ocupadas):
+                break
+        ocupadas.append(t.get_window_extent(rend))
 
 
 def h5(K, ks, ruta=None):

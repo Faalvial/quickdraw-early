@@ -19,6 +19,7 @@ Lean [`docs/00_como_ejecutar.md`](docs/00_como_ejecutar.md). En resumen: suban e
 | Ruta | Qué hay | Documento | Responsable |
 |---|---|---|---|
 | `notebooks/proyecto_quickdraw.ipynb` | Todo el proyecto, en orden, con "Ejecutar todas" | [00](docs/00_como_ejecutar.md) | Elias |
+| `notebooks/proyecto_quickdraw_ejecutado.ipynb` | El mismo notebook con las salidas de la corrida oficial (validación, latencia, prueba y duración) | [00](docs/00_como_ejecutar.md) | — |
 | `quickdraw/config.py` | Todos los parámetros en un solo lugar | [00](docs/00_como_ejecutar.md) | — |
 | `quickdraw/datos.py`, `quickdraw/duracion.py`, `datos/download_sample.py` | Muestra, particiones por dibujo, tabla de hechos, duración | [01](docs/01_datos.md) | Elias |
 | `quickdraw/raster.py` | Prefijos, normalización causal, rasterización y caché | [02](docs/02_prefijos_y_rasterizacion.md) | Jorly |
@@ -40,12 +41,47 @@ Lean [`docs/00_como_ejecutar.md`](docs/00_como_ejecutar.md). En resumen: suban e
 | H5 | ¿Con cuántos trazos? | M2-P acierta de forma estable antes del último trazo en más del 50 % de los dibujos |
 | H4 | ¿Por qué algunas necesitan más? | Las categorías más confundibles en el espacio de M2 necesitan más trazos en M2-P (Spearman ρ > 0, p < 0,05) |
 
+## Resultados en prueba
+
+Evaluación única del 06/12/2026, con los modelos congelados (media ± desviación de las semillas). El detalle está en `notebooks/proyecto_quickdraw_ejecutado.ipynb`, sección 7.
+
+| Modelo | Exactitud final | Top-3 | AUC progresiva |
+|---|---|---|---|
+| M1 (1 semilla) | 72,4 % | 90,0 % | 0,522 |
+| M2 | 83,5 ± 0,6 % | 95,9 ± 0,3 % | 0,620 ± 0,011 |
+| M2-P | 83,2 ± 0,6 % | 95,6 ± 0,3 % | 0,689 ± 0,006 |
+
+Las cuatro hipótesis se confirman en las tres semillas: M2 pierde 22,0 a 23,4 puntos de f = 1 a f = 0,5 (H1); M2-P gana +0,059 a +0,088 de AUC progresiva y pierde como mucho 0,91 puntos al final (H2); Spearman ρ = 0,86 a 0,89 (H4); M2-P acierta de forma estable antes del último trazo en el 76,9 a 78,2 % de los dibujos con K ≥ 3 (H5).
+
+## Ejemplos de ejecución
+
+```bash
+# Pruebas automáticas (sin datos reales, en un par de minutos)
+pip install -r requirements.txt
+pytest tests
+```
+
+```python
+# En Colab, comprobar de punta a punta en ~1 minuto: en la primera celda del notebook
+MODO_RAPIDO = True          # luego "Entorno de ejecución → Ejecutar todas"
+
+# Entrenar o cargar solo un modelo
+modelos = E.entrenar_modelos(cfg, D, hp, nombres=("M2-P",))
+
+# Abrir la demo al final del notebook principal
+!pip install -q gradio
+from demo.demo import lanzar
+lanzar(cfg, D, modelos)
+```
+
+Más detalle en [`docs/00_como_ejecutar.md`](docs/00_como_ejecutar.md) (qué se guarda, cómo retomar y qué borrar al modificar algo) y [`docs/08_demo.md`](docs/08_demo.md).
+
 ## Reproducibilidad
 
 - Semilla de la muestra y de las particiones: 2026. Los `key_id` de cada partición se guardan en `trabajo/resultados/particiones/`.
 - Semillas de entrenamiento: 0, 1 y 2.
-- El conjunto de prueba se usa una sola vez (semana 13), cambiando `USAR_PRUEBA` a `True`.
+- El conjunto de prueba se usa una sola vez, cambiando `USAR_PRUEBA` a `True`; ya se hizo el 06/12/2026 (ver el notebook ejecutado). En `notebooks/proyecto_quickdraw.ipynb` queda en `False` para quien lo vuelva a correr.
 
 ## Uso de IA
 
-El código de este repositorio fue generado con asistencia de IA (Claude) a partir del plan del grupo, y revisado y modificado por el grupo. Debe declararse en la DUIA del entregable final.
+El código de este repositorio y el borrador del paper se generaron con asistencia de IA (Claude) a partir del plan del grupo, y el grupo los revisó y modificó. Se declara en la DUIA del entregable final (Nivel 3).

@@ -19,7 +19,7 @@ Mediana de k*/K de M2-P por categoría en la partición que se evalúa. Los dibu
 
 ### H4
 
-Spearman entre las 30 confundibilidades y las 30 medianas, en cada semilla. `fig_h4.png` muestra la dispersión con el nombre de cada categoría (semilla 0).
+Spearman entre las 30 confundibilidades y las 30 medianas, en cada semilla. `fig_h4.png` muestra la dispersión de la semilla 0; para que las etiquetas no se encimen, solo nombra las 10 categorías de los pares (marcadas con cuadrados) y los extremos de cada eje. Las variantes con K ≥ 3 están en `hipotesis.json` (ver `06_...`, campos informativos).
 
 ### t-SNE (`mapa_tsne`), solo para mirar
 

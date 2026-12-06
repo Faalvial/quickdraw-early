@@ -26,10 +26,19 @@ def confundibilidad(vectores, etiquetas, k: int = 10, n_clases: int = 30) -> np.
     return np.array([1 - pureza[etiquetas == c].mean() for c in range(n_clases)])
 
 
-def mediana_fraccion_estrella(cache, ks, n_clases: int = 30) -> np.ndarray:
-    """Mediana de k*/K por categoría (los que nunca aciertan cuentan como 1)."""
+def mediana_fraccion_estrella(cache, ks, n_clases: int = 30, min_trazos: int = 1,
+                              solo_reconocidos: bool = False) -> np.ndarray:
+    """Mediana de k*/K por categoría (los que nunca aciertan cuentan como 1).
+
+    Con los valores por defecto es la medida oficial de H4. `min_trazos` y
+    `solo_reconocidos` (solo dibujos con k* > 0) sirven para el análisis de
+    sensibilidad, que se reporta aparte y no cambia el criterio.
+    """
     fr = fraccion_estrella(cache, ks)
-    return np.array([np.median(fr[cache["etiqueta"] == c]) for c in range(n_clases)])
+    m = cache["K"] >= min_trazos
+    if solo_reconocidos:
+        m = m & (ks > 0)
+    return np.array([np.median(fr[m & (cache["etiqueta"] == c)]) for c in range(n_clases)])
 
 
 def mapa_tsne(vectores, etiquetas, por_categoria: int = 150, perplejidad: int = 30,

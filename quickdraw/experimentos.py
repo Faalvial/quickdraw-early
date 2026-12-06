@@ -148,7 +148,7 @@ def evaluar(cfg: Config, D, modelos, preds, particion: str):
     m2, m2p = _por_semilla(preds, "M2"), _por_semilla(preds, "M2-P")
     modelos_m2 = {s: modelos[("M2", s)] for s in m2}
     res_h = [hipotesis.h1(cache, m2, cfg), hipotesis.h2(cache, m2, m2p, cfg),
-             hipotesis.h4(val, modelos_m2, cache, m2p, cfg), hipotesis.h5(cache, m2p, cfg)]
+             hipotesis.h4(val, modelos_m2, cache, m2p, cfg), hipotesis.h5(cache, m2p, cfg, preds_m2=m2)]
     (out / "hipotesis.json").write_text(json.dumps(res_h, indent=1, default=float))
     veredictos = pd.DataFrame([{"hipotesis": r["hipotesis"], "veredicto": r["veredicto"]}
                                for r in res_h])

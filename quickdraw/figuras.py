@@ -90,14 +90,29 @@ def tsne(mapas, ruta=None):
     return _guardar(fig, ruta)
 
 
+def _coma(x, dec):
+    return f"{x:.{dec}f}".replace(".", ",")
+
+
 def h4(conf, mediana, rho, p, ruta=None):
+    """Dispersión de H4. Para que las etiquetas no se encimen, solo se nombran
+    las 10 categorías de los pares y los extremos de cada eje."""
+    conf, mediana = np.asarray(conf), np.asarray(mediana)
+    en_pares = np.isin(CATEGORIAS, [c for par in PARES for c in par])
+    extremos = {int(np.argmin(conf)), int(np.argmax(conf)),
+                int(np.argmin(mediana)), int(np.argmax(mediana))}
     fig, ax = plt.subplots(figsize=(5.5, 4))
-    ax.scatter(conf, mediana, s=18)
-    for c, x, y in zip(CATEGORIAS, conf, mediana):
-        ax.annotate(NOMBRES_ES[c], (x, y), fontsize=6, xytext=(2, 2), textcoords="offset points")
+    ax.scatter(conf[~en_pares], mediana[~en_pares], s=18, label="20 al azar")
+    ax.scatter(conf[en_pares], mediana[en_pares], s=18, marker="s", label="pares")
+    for i, (c, x, y) in enumerate(zip(CATEGORIAS, conf, mediana)):
+        if en_pares[i] or i in extremos:
+            ax.annotate(NOMBRES_ES[c], (x, y), fontsize=6, xytext=(2, 2),
+                        textcoords="offset points")
+    p_txt = "p < 0,001" if p < 0.001 else f"p = {_coma(p, 3)}"
     ax.set(xlabel="Confundibilidad en el espacio de M2 (1 − pureza kNN)",
            ylabel="Mediana de k*/K de M2-P",
-           title=f"H4: Spearman ρ = {rho:.2f} (p = {p:.3f})")
+           title=f"H4: Spearman ρ = {_coma(rho, 2)} ({p_txt})")
+    ax.legend(fontsize=7, frameon=False)
     fig.tight_layout()
     return _guardar(fig, ruta)
 

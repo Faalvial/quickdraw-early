@@ -11,6 +11,9 @@ def test_formas():
     cnn = CNN()
     assert cnn(x).shape == (4, 30)
     assert cnn.vectores(x).shape == (4, 128)
+    x32 = preparar_entrada(torch.zeros(4, 32, 32, dtype=torch.uint8))
+    assert crear_modelo("M1", 0.3, resolucion=32)(x32).shape == (4, 30)
+    assert crear_modelo("M2", 0.3, resolucion=32)(x32).shape == (4, 30)
 
 
 def test_parametros_de_la_capa_final():

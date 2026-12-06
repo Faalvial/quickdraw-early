@@ -88,6 +88,14 @@ def h5(cache, preds_m2p, cfg, preds_m2=None):
     return {"hipotesis": "H5", "veredicto": _veredicto(filas), "por_semilla": filas}
 
 
+def _spearman_sin_vacias(conf, med):
+    """Spearman ignorando categorías sin dibujos tras el filtro (mediana nan).
+    Devuelve también cuántas categorías entraron."""
+    ok = ~np.isnan(med)
+    r = spearman(conf[ok], med[ok]) if ok.sum() >= 3 else {"rho": np.nan, "p": np.nan}
+    return {**r, "n": int(ok.sum())}
+
+
 def h4(cache_val, modelos_m2, cache_eval, preds_m2p, cfg):
     """Spearman rho > 0 con p < 0,05 entre la confundibilidad de cada categoría
     (en el espacio GAP de M2, con dibujos completos de validación) y la mediana
@@ -102,12 +110,14 @@ def h4(cache_val, modelos_m2, cache_eval, preds_m2p, cfg):
         # Sensibilidad (informativa, no cambia el criterio): solo dibujos con
         # K >= 3, y además solo los que M2-P termina reconociendo (k* > 0).
         k3 = cfg.min_trazos_progresivo
-        r3 = spearman(conf, mediana_fraccion_estrella(cache_eval, ks, min_trazos=k3))
-        r3r = spearman(conf, mediana_fraccion_estrella(cache_eval, ks, min_trazos=k3,
-                                                       solo_reconocidos=True))
+        r3 = _spearman_sin_vacias(conf, mediana_fraccion_estrella(cache_eval, ks,
+                                                                  min_trazos=k3))
+        r3r = _spearman_sin_vacias(conf, mediana_fraccion_estrella(
+            cache_eval, ks, min_trazos=k3, solo_reconocidos=True))
         filas.append({"semilla": s, "rho": r["rho"], "p": r["p"],
                       "cumple": bool(r["rho"] > 0 and r["p"] < 0.05),
-                      "rho_K3": r3["rho"], "p_K3": r3["p"],
+                      "rho_K3": r3["rho"], "p_K3": r3["p"], "categorias_K3": r3["n"],
                       "rho_K3_reconocidos": r3r["rho"], "p_K3_reconocidos": r3r["p"],
+                      "categorias_K3_reconocidos": r3r["n"],
                       "confundibilidad": conf.tolist(), "mediana_k_estrella_K": med.tolist()})
     return {"hipotesis": "H4", "veredicto": _veredicto(filas), "por_semilla": filas}

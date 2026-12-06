@@ -38,7 +38,9 @@ def mediana_fraccion_estrella(cache, ks, n_clases: int = 30, min_trazos: int = 1
     m = cache["K"] >= min_trazos
     if solo_reconocidos:
         m = m & (ks > 0)
-    return np.array([np.median(fr[m & (cache["etiqueta"] == c)]) for c in range(n_clases)])
+    sel = [fr[m & (cache["etiqueta"] == c)] for c in range(n_clases)]
+    # Una categoría sin dibujos que cumplan el filtro queda como nan.
+    return np.array([np.median(v) if len(v) else np.nan for v in sel])
 
 
 def mapa_tsne(vectores, etiquetas, por_categoria: int = 150, perplejidad: int = 30,

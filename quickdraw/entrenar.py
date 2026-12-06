@@ -38,7 +38,9 @@ def indices_de_epoca(cache, esquema: str, rng: np.random.Generator,
                  dibujo aporta una imagen por época, sin dar más peso a los
                  dibujos con más trazos.
     'mixto'    : como 'prefijos', pero con probabilidad prob_completo se usa
-                 el dibujo completo (alternativa si M2-P pierde exactitud final).
+                 el dibujo completo. Es el esquema oficial de M2-P desde el 31/10:
+                 se adoptó con validación porque con 'prefijos' M2-P perdía
+                 exactitud final (ver docs/04).
     """
     if esquema == "completos":
         return indices_completos(cache)

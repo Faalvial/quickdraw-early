@@ -23,6 +23,8 @@ def _guardar(texto: str, ruta):
 
 def _num(x, dec=1):
     """Número con coma decimal, como en el resto del informe."""
+    if x is None or x != x:          # nan: no hubo datos para calcularlo
+        return "—"
     return f"{x:.{dec}f}".replace(".", ",")
 
 

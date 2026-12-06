@@ -118,13 +118,18 @@ def h4(conf, mediana, rho, p, ruta=None):
 
 
 def h5(K, ks, ruta=None):
-    """Distribución de K − k*: cuántos trazos antes del final acertó el modelo."""
+    """Distribución de K − k*: cuántos trazos antes del final acertó el modelo.
+
+    K y ks son los dibujos con K >= 3, como en H5. El título da la misma cifra
+    que H5 (k* < K sobre TODOS esos dibujos); el histograma muestra solo los
+    que el modelo termina acertando (k* > 0)."""
     m = ks > 0
     fig, ax = plt.subplots(figsize=(5.5, 3.6))
     d = K[m] - ks[m]
     ax.hist(d, bins=np.arange(0, min(d.max(), 25) + 2) - 0.5, color=COLORES["M2-P"])
-    ax.set(xlabel="K − k* (trazos de anticipación)", ylabel="Dibujos",
-           title=f"H5: {100 * (d > 0).mean():.1f} % de los acertados, antes del último trazo")
+    prop = 100 * ((ks > 0) & (ks < K)).mean()
+    ax.set(xlabel="K − k* (trazos de anticipación)", ylabel="Dibujos acertados",
+           title=f"H5: k* < K en el {_coma(prop, 1)} % de los dibujos con K ≥ 3")
     fig.tight_layout()
     return _guardar(fig, ruta)
 

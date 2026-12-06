@@ -32,8 +32,8 @@ La celda "Detalle de cada hipótesis" del notebook muestra, semilla por semilla,
 | Hipótesis | Campos | Qué miden |
 |---|---|---|
 | H2 | `caida_ic_inf`, `caida_ic_sup` | IC 95 % bootstrap de la caída de exactitud final (M2 − M2-P, en puntos), remuestreando dibujos |
-| H4 | `rho_K3`, `p_K3` | El mismo Spearman, pero con la mediana de k*/K calculada solo con dibujos de K ≥ 3 |
-| H4 | `rho_K3_reconocidos`, `p_K3_reconocidos` | Igual, y además solo con los dibujos que M2-P termina reconociendo (k* > 0) |
+| H4 | `rho_K3`, `p_K3`, `categorias_K3` | El mismo Spearman, pero con la mediana de k*/K calculada solo con dibujos de K ≥ 3. Una categoría sin dibujos tras el filtro se omite; `categorias_K3` dice cuántas entraron (30 si no faltó ninguna) |
+| H4 | `rho_K3_reconocidos`, `p_K3_reconocidos`, `categorias_K3_reconocidos` | Igual, y además solo con los dibujos que M2-P termina reconociendo (k* > 0) |
 | H5 | `M2_proporcion_k_menor_K`, `M2_ic_inf`, `M2_ic_sup`, `M2_sin_k_estrella` | La medida de H5 calculada con M2, para comparar; el criterio sigue siendo con M2-P |
 
 ## Decisiones y por qué
